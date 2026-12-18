@@ -32,7 +32,7 @@ Full-stack studio reservation platform built with **Next.js 16 (App Router)**, *
 
 1. **Clone the repository and install dependencies:**
    ```bash
-   git clone [https://github.com/AlinaKarpenkoDev/studio-booking.git](https://github.com/AlinaKarpenkoDev/studio-booking.git)
+   git clone https://github.com/AlinaKarpenkoDev/studio-booking.git
    cd studio-booking
    npm install
    ```
