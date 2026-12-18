@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudioBook — Photo & Video Studio Booking Platform
 
-## Getting Started
+Full-stack studio reservation platform built with **Next.js 16 (App Router)**, **TypeScript**, **Prisma ORM v7**, **PostgreSQL (Neon)**, **Auth.js v5**, and **Zustand**.
 
-First, run the development server:
+**Live Demo:** [studio-booking-alpha-gilt.vercel.app](https://studio-booking-alpha-gilt.vercel.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Features & Engineering Decisions
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Double-Booking Prevention (Race Condition Protection):** Reservations are executed inside atomic `prisma.$transaction` blocks with time-overlap validation ($\text{Start}_A < \text{End}_B \land \text{End}_A > \text{Start}_B$) and composite DB indexing (`@@index([studioId, startTime])`).
+- **Server-First Architecture (RSC + Server Actions):** Studio catalog, details, e-ticket, and personal dashboard fetch directly from PostgreSQL on the server with granular `select` queries to avoid leaking other users' PII, paired with `loading.tsx` skeletons and `error.tsx` boundaries.
+- **Authentication & Route Protection:** Credentials-based auth powered by Auth.js v5 (JWT strategy in `HttpOnly` cookies, `bcryptjs` password hashing with 10 salt rounds) and Next.js 16 `proxy.ts` for pre-render route guards (`/login`, `/register`, `/my-bookings`).
+- **Interactive Booking Wizard:** 3-step animated booking flow (`Framer Motion`) backed by a persistent `Zustand` store (`localStorage`) with automatic state resets when switching studios or dates, plus client and server-side blocking of booked and past time slots.
+- **Automated Testing Suite:** Unit and mocked component tests with **Vitest + React Testing Library** (11 tests) and End-to-End tests with **Playwright** (3 tests covering booking flow, route protection, and auth validation).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+| Layer                 | Technologies                                                                          |
+| :-------------------- | :------------------------------------------------------------------------------------ |
+| **Framework & UI**    | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Sonner |
+| **Database & ORM**    | PostgreSQL (Neon), Prisma ORM v7 (`@prisma/adapter-pg`)                               |
+| **Auth & Validation** | Auth.js v5 (`next-auth`), `bcryptjs`, Zod                                             |
+| **State Management**  | Zustand (`persist` middleware), `date-fns`                                            |
+| **Testing**           | Vitest, React Testing Library, Playwright                                             |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Local Setup
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Clone the repository and install dependencies:**
+   ```bash
+   git clone [https://github.com/AlinaKarpenkoDev/studio-booking.git](https://github.com/AlinaKarpenkoDev/studio-booking.git)
+   cd studio-booking
+   npm install
+   ```
